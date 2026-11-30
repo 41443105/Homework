@@ -23,18 +23,24 @@
 - 支援多項式加法（`+`）、減法（`-`）、乘法（`*`）與代入求值（`Evaluate(float x)`）。
 
 ### 解題策略
+---
 - 五階段分層模板設計
     - `ChainNode<T>`：封裝節點資料 `data` 與後繼指標 `link`。
     - `Chain<T>`：管理帶首節點（`header`）的單向環狀串列與靜態可用空間串列（`av`）。
     - `ChainIterator<T>`：封裝指標走訪操作（`*`、`->`、`++`、`==`、`!=`），使高層運算無需直接操作裸指標。
     - `Polynomial<T>`：內部維護 `Chain<Term<T>>`，專注於多項式代數邏輯。
-   
+    - `Available-Space List（av 回收池）`：於 `Chain<T>` 中擴充靜態可用空間串列 `av`，使銷毀的節點免除系統 `delete` 開銷並重複利用。
+   ![五階段分層模板設計示意圖](wow.jpg)
+---
 - Header Node 哨兵機制（`exp = -1`）
     - 初始化時建立首節點並將其指數設為 `-1`（`header->data.exp = -1`），尾端節點指回 `header`。
     - 執行加法或減法雙迭代器比對時，任一方繞回 `header` 即遇到 `-1`（必小於任何非負指數），迴圈無需額外判斷 `nullptr` 或撰寫收尾迴圈即可自然終止。
+   ![Header Node 哨兵機制示意圖](ooh.jpg)
+---
 - Available-Space List 回收機制（加分項）
     - 透過靜態指標 `av` 維護閒置節點串列。配置節點（`GetNode`）時優先從 `av` 取出舊節點；解構或清空多項式（`ReturnCircularList`）時，僅需將串列尾端接上原 `av` 並更新 `av = header`，即可完成整條串列的資源回收。
     ![Available-Space List示意圖](cdb.jpg)
+---
 - 插入防呆機制（NewTerm）
     - 攔截負數指數（`exp < 0`）並顯示錯誤提示；自動維持嚴格降冪排序、合併重複指數項，若係數相消為 `0` 則即時移除節點並推入 `av` 回收池。
  ![帶首節點的多項是環狀鏈結串列示意圖](abc.jpg)
