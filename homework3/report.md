@@ -53,6 +53,7 @@
 Microsoft Visual Studio Code C/C++
 > 檔案名稱: PolynomialADT.cpp
 ```cpp
+
 #include <iostream>
 #include <cmath>
 
@@ -70,7 +71,9 @@ template <class T>
 class ChainNode {
     friend class Chain<T>;
     friend class ChainIterator<T>;
-    friend class Polynomial<T>;
+    // 開放給所有型別的 Polynomial 與輸入運算子存取
+    template <class U> friend class Polynomial;
+    template <class U> friend istream& operator>>(istream& is, Polynomial<U>& x);
 private:
     T data;
     ChainNode<T>* link;
@@ -85,7 +88,7 @@ public:
 template <class T>
 class ChainIterator {
     friend class Chain<T>;
-    friend class Polynomial<T>;
+    template <class U> friend class Polynomial;
 private:
     ChainNode<T>* current;
 public:
@@ -113,7 +116,9 @@ public:
 // ============================================================================
 template <class T>
 class Chain {
-    friend class Polynomial<T>;
+    // 開放給所有型別的 Polynomial 與輸入運算子存取
+    template <class U> friend class Polynomial;
+    template <class U> friend istream& operator>>(istream& is, Polynomial<U>& x);
 public:
     typedef ChainIterator<T> iterator;
 
@@ -122,7 +127,6 @@ private:
     static ChainNode<T>* av; // 階段 5 (加分項)：Available-Space List 回收池
 
 public:
-    // 從 av 回收池取得節點，若無閒置節點才向系統 new
     static ChainNode<T>* GetNode(const T& element = T(), ChainNode<T>* next = nullptr) {
         ChainNode<T>* x;
         if (av != nullptr) {
@@ -130,13 +134,13 @@ public:
             av = av->link;
             x->data = element;
             x->link = next;
-        } else {
+        }
+        else {
             x = new ChainNode<T>(element, next);
         }
         return x;
     }
 
-    // 將整條環狀串列（含 header）掛回 av 回收池
     void ReturnCircularList() {
         if (header == nullptr) return;
         ChainNode<T>* last = header;
@@ -148,13 +152,11 @@ public:
         header = nullptr;
     }
 
-    // 預設建構子：建立空的環狀串列
     Chain() {
         header = GetNode();
         header->link = header;
     }
 
-    // 解構子：利用 Available List 歸還所有節點
     ~Chain() {
         ReturnCircularList();
     }
@@ -162,7 +164,6 @@ public:
     iterator Begin() const { return iterator(header->link); }
     iterator End() const { return iterator(header); }
 
-    // 在串列尾端（header 之前）插入新元素
     void InsertBack(const T& element) {
         ChainNode<T>* last = header;
         while (last->link != header) {
@@ -195,12 +196,10 @@ private:
     Chain<Term<T>> poly;
 
 public:
-    // 預設建構子：設定 Header Node 的 exp = -1 作為迴圈終止哨兵
     Polynomial() {
         poly.header->data.exp = -1;
     }
 
-    // (c) 複製建構子 (Deep Copy)
     Polynomial(const Polynomial<T>& a) {
         poly.header->data.exp = -1;
         for (auto it = a.poly.Begin(); it != a.poly.End(); ++it) {
@@ -208,10 +207,9 @@ public:
         }
     }
 
-    // (d) 賦值運算子 (=)
     const Polynomial<T>& operator=(const Polynomial<T>& a) {
         if (this != &a) {
-            poly.ReturnCircularList(); // 先將舊串列歸還給 av
+            poly.ReturnCircularList();
             poly.header = Chain<Term<T>>::GetNode(Term<T>(0, -1));
             poly.header->link = poly.header;
             for (auto it = a.poly.Begin(); it != a.poly.End(); ++it) {
@@ -221,17 +219,19 @@ public:
         return *this;
     }
 
-    // (e) 解構子 (自動呼叫 poly 的 ~Chain() 歸還節點至 av)
     ~Polynomial() {}
+    // 清空串列並重新建立 exp = -1 的首節點
+    void Clear() {
+        poly.ReturnCircularList();
+        poly.header = Chain<Term<T>>::GetNode(Term<T>(0, -1));
+        poly.header->link = poly.header;
+    }
 
-    // (a) 輸入運算子 >>
     friend istream& operator>>(istream& is, Polynomial<T>& x) {
         int n;
         if (!(is >> n)) return is;
 
-        x.poly.ReturnCircularList();
-        x.poly.header = Chain<Term<T>>::GetNode(Term<T>(0, -1));
-        x.poly.header->link = x.poly.header;
+        x.Clear();
 
         for (int i = 0; i < n; ++i) {
             T c;
@@ -248,7 +248,6 @@ public:
         return is;
     }
 
-    // (b) 輸出運算子 <<
     friend ostream& operator<<(ostream& os, const Polynomial<T>& x) {
         auto it = x.poly.Begin();
         if (it == x.poly.End()) {
@@ -267,7 +266,8 @@ public:
             else if (e == 1) {
                 if (c == 1) os << "x";
                 else os << c << "x";
-            } else {
+            }
+            else {
                 if (c == 1) os << "x^" << e;
                 else os << c << "x^" << e;
             }
@@ -276,7 +276,6 @@ public:
         return os;
     }
 
-    // 有序插入並合併同類項
     void NewTerm(T coef, int exp) {
         if (coef == 0 || exp < 0) return;
         ChainNode<Term<T>>* prev = poly.header;
@@ -294,13 +293,13 @@ public:
                 curr->link = Chain<Term<T>>::av;
                 Chain<Term<T>>::av = curr;
             }
-        } else {
+        }
+        else {
             ChainNode<Term<T>>* newNode = Chain<Term<T>>::GetNode(Term<T>(coef, exp), curr);
             prev->link = newNode;
         }
     }
 
-    // (f) 多項式加法 operator+
     Polynomial<T> operator+(const Polynomial<T>& b) const {
         Polynomial<T> c;
         auto aIt = poly.Begin();
@@ -312,10 +311,12 @@ public:
                 if (sum != 0) c.poly.InsertBack(Term<T>(sum, aIt->exp));
                 ++aIt;
                 ++bIt;
-            } else if (aIt->exp < bIt->exp) {
+            }
+            else if (aIt->exp < bIt->exp) {
                 c.poly.InsertBack(*bIt);
                 ++bIt;
-            } else {
+            }
+            else {
                 c.poly.InsertBack(*aIt);
                 ++aIt;
             }
@@ -323,7 +324,6 @@ public:
         return c;
     }
 
-    // (g) 多項式減法 operator-
     Polynomial<T> operator-(const Polynomial<T>& b) const {
         Polynomial<T> c;
         auto aIt = poly.Begin();
@@ -335,10 +335,12 @@ public:
                 if (diff != 0) c.poly.InsertBack(Term<T>(diff, aIt->exp));
                 ++aIt;
                 ++bIt;
-            } else if (aIt->exp < bIt->exp) {
+            }
+            else if (aIt->exp < bIt->exp) {
                 c.poly.InsertBack(Term<T>(-bIt->coef, bIt->exp));
                 ++bIt;
-            } else {
+            }
+            else {
                 c.poly.InsertBack(*aIt);
                 ++aIt;
             }
@@ -346,7 +348,6 @@ public:
         return c;
     }
 
-    // (h) 多項式乘法 operator*
     Polynomial<T> operator*(const Polynomial<T>& b) const {
         Polynomial<T> c;
         for (auto aIt = poly.Begin(); aIt != poly.End(); ++aIt) {
@@ -359,11 +360,10 @@ public:
         return c;
     }
 
-    // (i) 代入求值 Evaluate
     float Evaluate(float x) const {
         float result = 0.0f;
         for (auto it = poly.Begin(); it != poly.End(); ++it) {
-            result += it->coef * pow(x, it->exp);
+            result += static_cast<float>(it->coef * pow(x, it->exp));
         }
         return result;
     }
@@ -371,31 +371,81 @@ public:
 
 int main() {
     Polynomial<int> p1, p2;
+    int choice;
 
-    cout << "請輸入多項式 1 (項數 係數1 指數1 係數2 指數2...):" << endl;
-    cin >> p1;
+    while (true) {
+        cout << "\n==========================================" << endl;
+        cout << "   多項式 (環狀鏈結串列版) 功能測試選單   " << endl;
+        cout << "==========================================" << endl;
+        cout << "目前 P1(x) = " << p1 << endl;
+        cout << "目前 P2(x) = " << p2 << endl;
+        cout << "------------------------------------------" << endl;
+        cout << "1. 輸入 / 重新設定 多項式 P1 與 P2" << endl;
+        cout << "2. 計算多項式加法 (P1 + P2)" << endl;
+        cout << "3. 計算多項式減法 (P1 - P2)" << endl;
+        cout << "4. 計算多項式乘法 (P1 * P2)" << endl;
+        cout << "5. 代入 x 值求值 (Evaluate)" << endl;
+        cout << "6. 測試深層複製 (Copy Constructor 與 =)" << endl;
+        cout << "0. 離開程式" << endl;
+        cout << "------------------------------------------" << endl;
+        cout << "請輸入功能編號 (0-6): ";
 
-    cout << "請輸入多項式 2 (項數 係數1 指數1 係數2 指數2...):" << endl;
-    cin >> p2;
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "[輸入錯誤] 請輸入 0 到 6 之間的數字！" << endl;
+            continue;
+        }
 
-    cout << "\nP1(x) = " << p1 << endl;
-    cout << "P2(x) = " << p2 << endl;
+        if (choice == 0) {
+            cout << "程式結束，感謝使用！" << endl;
+            break;
+        }
 
-    cout << "P1 + P2 = " << (p1 + p2) << endl;
-    cout << "P1 - P2 = " << (p1 - p2) << endl;
-    cout << "P1 * P2 = " << (p1 * p2) << endl;
-
-    Polynomial<int> p3(p1);
-    Polynomial<int> p4;
-    p4 = p2;
-    cout << "複製 P3(P1) = " << p3 << endl;
-    cout << "賦值 P4 = P2 = " << p4 << endl;
-
-    float x;
-    cout << "\n請輸入要帶入的 x 值:" << endl;
-    cin >> x;
-    cout << "P1(" << x << ") = " << p1.Evaluate(x) << endl;
-    cout << "P2(" << x << ") = " << p2.Evaluate(x) << endl;
+        switch (choice) {
+        case 1: {
+            cout << "\n請輸入多項式 1 (項數 係數1 指數1 係數2 指數2...):" << endl;
+            cin >> p1;
+            cout << "請輸入多項式 2 (項數 係數1 指數1 係數2 指數2...):" << endl;
+            cin >> p2;
+            cout << ">> 設定完成！" << endl;
+            break;
+        }
+        case 2: {
+            cout << "\n[加法結果] P1 + P2 = " << (p1 + p2) << endl;
+            break;
+        }
+        case 3: {
+            cout << "\n[減法結果] P1 - P2 = " << (p1 - p2) << endl;
+            break;
+        }
+        case 4: {
+            cout << "\n[乘法結果] P1 * P2 = " << (p1 * p2) << endl;
+            break;
+        }
+        case 5: {
+            float x;
+            cout << "\n請輸入要帶入的 x 值: ";
+            cin >> x;
+            cout << "P1(" << x << ") = " << p1.Evaluate(x) << endl;
+            cout << "P2(" << x << ") = " << p2.Evaluate(x) << endl;
+            break;
+        }
+        case 6: {
+            Polynomial<int> p3(p1);
+            Polynomial<int> p4;
+            p4 = p2;
+            cout << "\n[深層複製測試]" << endl;
+            cout << "複製建構子 P3(P1) = " << p3 << endl;
+            cout << "賦值運算子 P4 = P2 = " << p4 << endl;
+            break;
+        }
+        default: {
+            cout << "\n[錯誤] 無效的選項，請重新輸入 0-6！" << endl;
+            break;
+        }
+        }
+    }
 
     return 0;
 }
