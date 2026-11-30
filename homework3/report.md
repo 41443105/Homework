@@ -51,7 +51,7 @@
 
 ### IDE:
 Microsoft Visual Studio Code C/C++
-> 檔案名稱: Polynomial_CircularList.cpp
+> 檔案名稱: PolynomialADT.cpp
 ```cpp
 #include <iostream>
 #include <cmath>
