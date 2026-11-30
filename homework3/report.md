@@ -2,7 +2,14 @@
 ## 四資工二甲 鄭品均
 ## Homework 3 作業 Polynomial (Circular Linked Lists)
 ## 解題說明
-- 本題要實作以**帶首節點的環狀鏈結串列（Circular Linked Lists with Header Nodes）**為底層結構的多項式抽象資料型態（Polynomial ADT）。相較於作業二的連續動態陣列，本次改以節點串接與 `template <class T>` 泛型模板實作，支援整數係數多項式的加法（`+`）、減法（`-`）、乘法（`*`）、代入求值（`Evaluate`），以及標準輸入輸出串流運算子多載（`>>` 與 `<<`）。多項式以降冪形式表示為各非零項之集合：$$p(x) = a_0 x^{e_0} + a_1 x^{e_1} + \dots + a_n x^{e_n}$$ 其中 $a_i$ 為非零係數（本題預設 `int`），$e_i$ 為非負整數指數（`int`，且 $e_0 > e_1 > \dots > e_n \ge 0$）。輸入格式為 `n, c1, e1, c2, e2, ...`，程式需能正確處理亂序輸入、同類項合併、負指數防呆與記憶體回收。
+- 本題要實作以 **帶首節點的環狀鏈結串列（Circular Linked Lists with Header Nodes)** 為底層結構的多項式抽象資料型態（Polynomial ADT）。
+- 相較於作業二的連續動態陣列，本次改以節點串接與 `template <class T>` 泛型模板實作，支援整數係數多項式的加法（`+`）、減法（`-`）、乘法（`*`）、代入求值（`Evaluate`），以及標準輸入輸出串流運算子多載（`>>` 與 `<<`）。
+- 多項式以降冪形式表示為各非零項之集合：
+  
+    $$p(x) = a_0 x^{e_0} + a_1 x^{e_1} + \dots + a_n x^{e_n} $$
+
+其中 $a_i$ 為非零係數（本題預設 `int`）， $e_i$ 為非負整數指數（`int`，且 $e_0 > e_1 > \dots > e_n \ge 0$）。
+  輸入格式為 `n, c1, e1, c2, e2, ...`，程式需能正確處理亂序輸入、同類項合併、負指數防呆與記憶體回收。
 
 ### 需求
 - 依序實作 `ChainNode`、`Chain`、`ChainIterator` 與 `Polynomial` 四大泛型類別，並實作 **Available-Space List（加分項）** 提升動態節點配置效率。
