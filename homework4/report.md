@@ -31,7 +31,7 @@
 
 ---
 ## 程式實作
-### IDE: VS Code（`g++` 編譯）
+### IDE: Visual Studio 2019 （`g++` 編譯）
 
 
 ```cpp
@@ -476,9 +476,6 @@ int main() {
 
 #### 測試組一：Figure 4.25 矩陣 A 與同維度矩陣 B（驗證顯示、加減抵銷、乘法防呆、轉置）
 ```shell
-$ g++ SparseMatrix_Ex8.cpp -o SparseMatrix_Ex8.exe
-$ .\SparseMatrix_Ex8.exe
-
 ==========================================
   稀疏矩陣 功能測試選單  
 ==========================================
