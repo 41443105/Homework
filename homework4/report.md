@@ -19,7 +19,7 @@
 - **(i)** `Matrix Transpose() const`：矩陣轉置，回傳 `*this` 的轉置矩陣。
 
 ### 解題策略
-1. **多首節點環狀結構（Figure 4.26）**：
+1. **多首節點環狀結構**：
    - 使用總首節點 `H`（`head = false`）記錄矩陣列數 `row`、行數 `col` 與非零項數 `value`，其 `right` 指向 `H0`。
    - 建立 $p = \max(\text{row}, \text{col})$ 個列／行首節點 `H0`～`Hp-1`（`head = true`），透過 `next` 欄位串接成一個環狀串列。
    - 每個非零元素同時加入所屬列的 `right` 環狀串列與所屬行的 `down` 環狀串列，使列走訪與行走訪各自獨立。
