@@ -52,10 +52,10 @@ class MatrixNode {
     friend istream& operator>>(istream&, Matrix&);
     friend ostream& operator<<(ostream&, const Matrix&);
 private:
-    MatrixNode *down, *right;
+    MatrixNode* down, * right;
     bool head;
     union {
-        MatrixNode *next;
+        MatrixNode* next;
         Triple triple;
     };
 public:
@@ -64,9 +64,10 @@ public:
         if (b) {
             right = down = this;
             next = this;
-        } else {
+        }
+        else {
             if (t) triple = *t;
-            else triple = {0, 0, 0};
+            else triple = { 0, 0, 0 };
             right = down = this;
         }
     }
@@ -87,9 +88,10 @@ private:
             if (b) {
                 x->right = x->down = x;
                 x->next = x;
-            } else {
+            }
+            else {
                 if (t) x->triple = *t;
-                else x->triple = {0, 0, 0};
+                else x->triple = { 0, 0, 0 };
                 x->right = x->down = x;
             }
             return x;
@@ -117,14 +119,14 @@ private:
     }
 
     void InitEmpty(int r, int c) {
-        Triple s = {r, c, 0};
+        Triple s = { r, c, 0 };
         headnode = GetNode(false, &s);
         int p = max(r, c);
         if (p == 0) {
             headnode->right = headnode;
             return;
         }
-        MatrixNode** h = new MatrixNode*[p];
+        MatrixNode** h = new MatrixNode * [p];
         for (int i = 0; i < p; ++i) h[i] = GetNode(true, nullptr);
         for (int i = 0; i < p - 1; ++i) h[i]->next = h[i + 1];
         h[p - 1]->next = headnode;
@@ -168,7 +170,7 @@ private:
             cCurr = cCurr->down;
         }
 
-        Triple t = {r, c, v};
+        Triple t = { r, c, v };
         MatrixNode* n = GetNode(false, &t);
         n->right = rCurr;
         rPrev->right = n;
@@ -236,10 +238,12 @@ public:
                 if (pa->triple.col < pb->triple.col) {
                     res.InsertNode(pa->triple.row, pa->triple.col, pa->triple.value);
                     pa = pa->right;
-                } else if (pa->triple.col > pb->triple.col) {
+                }
+                else if (pa->triple.col > pb->triple.col) {
                     res.InsertNode(pb->triple.row, pb->triple.col, pb->triple.value);
                     pb = pb->right;
-                } else {
+                }
+                else {
                     res.InsertNode(pa->triple.row, pa->triple.col, pa->triple.value + pb->triple.value);
                     pa = pa->right;
                     pb = pb->right;
@@ -275,10 +279,12 @@ public:
                 if (pa->triple.col < pb->triple.col) {
                     res.InsertNode(pa->triple.row, pa->triple.col, pa->triple.value);
                     pa = pa->right;
-                } else if (pa->triple.col > pb->triple.col) {
+                }
+                else if (pa->triple.col > pb->triple.col) {
                     res.InsertNode(pb->triple.row, pb->triple.col, -pb->triple.value);
                     pb = pb->right;
-                } else {
+                }
+                else {
                     res.InsertNode(pa->triple.row, pa->triple.col, pa->triple.value - pb->triple.value);
                     pa = pa->right;
                     pb = pb->right;
@@ -341,6 +347,36 @@ public:
         }
         return res;
     }
+
+    void PrintDense() const {
+        if (!headnode) {
+            cout << "[空矩陣]" << endl;
+            return;
+        }
+        int rows = headnode->triple.row;
+        int cols = headnode->triple.col;
+        cout << "維度 " << rows << "x" << cols
+            << " 非零項數: " << headnode->triple.value << endl;
+        if (rows == 0 || cols == 0) {
+            cout << "  [空矩陣]" << endl;
+            return;
+        }
+        MatrixNode* h = headnode->right;
+        for (int i = 0; i < rows; ++i) {
+            MatrixNode* p = h->right;
+            for (int j = 0; j < cols; ++j) {
+                if (p != h && p->triple.col == j) {
+                    cout << p->triple.value << "\t";
+                    p = p->right;
+                }
+                else {
+                    cout << 0 << "\t";
+                }
+            }
+            cout << endl;
+            h = h->next;
+        }
+    }
 };
 
 MatrixNode* Matrix::av = nullptr;
@@ -369,7 +405,7 @@ ostream& operator<<(ostream& os, const Matrix& m) {
         return os;
     }
     os << "維度 " << m.headnode->triple.row << "x" << m.headnode->triple.col
-       << " 非零項數: " << m.headnode->triple.value << endl;
+        << " 非零項數: " << m.headnode->triple.value << endl;
     if (m.headnode->triple.value == 0) {
         os << "  [空矩陣 / 全為 0]" << endl;
         return os;
@@ -390,7 +426,7 @@ int main() {
 
     while (true) {
         cout << "\n==========================================" << endl;
-        cout << "  稀疏矩陣 (多首節點版 Ex8) 功能測試選單  " << endl;
+        cout << "  稀疏矩陣 (多首節點版) 功能測試選單  " << endl;
         cout << "==========================================" << endl;
         cout << "1. 輸入 / 重新設定 矩陣 A 與 B" << endl;
         cout << "2. 計算矩陣加法 (A + B)" << endl;
@@ -436,8 +472,10 @@ int main() {
             cout << "\n[轉置結果] B^T:\n" << B.Transpose();
             break;
         case 6:
-            cout << "\n[矩陣 A]\n" << A;
-            cout << "\n[矩陣 B]\n" << B;
+            cout << "\n[矩陣 A]\n";
+            A.PrintDense();
+            cout << "\n[矩陣 B]\n";
+            B.PrintDense();
             break;
         default:
             cout << "\n[錯誤] 無效的選項，請重新輸入 0-6！" << endl;
@@ -447,7 +485,6 @@ int main() {
 
     return 0;
 }
-
 ```
 ---
 ## 效能分析
